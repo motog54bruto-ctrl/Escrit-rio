@@ -15,7 +15,7 @@ O centro de comando existe e a regra do jogo está de pé.
 - [x] Escritório virtual 2D com 8 agentes, salas, status e controles
 - [x] Fila de aprovação com registro de revisão (PASS/NEEDS_WORK) e bloqueio de autoaprovação
 - [x] Quadro de tarefas onde Feito só acontece via aprovação registrada
-- [x] Testes automatizados rodando localmente e no CI
+- [x] Testes automatizados rodando localmente (CI preparado, aguardando permissão de workflows da integração)
 - [x] Projeto publicado no GitHub: [motog54bruto-ctrl/Escrit-rio](https://github.com/motog54bruto-ctrl/Escrit-rio)
 - [x] Papéis definidos: Willamy dono, Luna braço direito/operações/revisão, Mr.7 dev principal/arquiteto
 

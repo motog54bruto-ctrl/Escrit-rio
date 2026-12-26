@@ -73,7 +73,7 @@ Sem dependências externas: HTML, CSS e JavaScript puros.
 npm test          # ou: node --test "tests/*.test.js"
 ```
 
-Requer Node.js (LTS recomendado). Não há dependências para instalar. O CI em [`.github/workflows/test.yml`](.github/workflows/test.yml) roda a mesma suíte em todo push e pull request.
+Requer Node.js (LTS recomendado). Não há dependências para instalar. O workflow de CI em `.github/workflows/test.yml` está preparado para rodar a mesma suíte em push e pull request, mas ainda não foi enviado ao GitHub: a integração não tem permissão de workflows. Até lá, os testes rodam localmente com `npm test`.
 
 Os testes cobrem as regras da fila de aprovação e do registro de revisão: bloqueio de atalhos para Feito, PASS/NEEDS_WORK com executor/revisor/data/observações, proibição de autoaprovação, bloqueio de agente aguardando aprovação sem tarefa, saneamento de estados antigos e métricas.
 
