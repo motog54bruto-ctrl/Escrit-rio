@@ -144,6 +144,34 @@ function assignTaskToAgent(state, agent, title, column = "doing") {
   return { ok: true, task };
 }
 
+const AGENT_STATUSES = ["ocioso", "trabalhando", "aguardando", "bloqueado"];
+
+function agentHasAssociatedTask(state, agent) {
+  if (String(agent.task || "").trim()) return true;
+  if (state.tasks.some((task) => task.agentId === agent.id && task.column === "review")) return true;
+  return state.approvals.some((item) => item.agentId === agent.id);
+}
+
+/*
+ * "Aguardando aprovação" sem tarefa associada é um estado órfão:
+ * o agente ficaria na sala de Revisão sem nada na fila. O seletor de
+ * status não pode criar esse estado (observação da Luna no PASS da v3).
+ */
+function setAgentStatus(state, agent, status) {
+  if (!AGENT_STATUSES.includes(status)) return { ok: false, error: "Status inválido." };
+  if (status === "aguardando" && !agentHasAssociatedTask(state, agent)) {
+    return {
+      ok: false,
+      error: "Agente sem tarefa não pode ficar aguardando aprovação: atribua uma tarefa e envie para revisão."
+    };
+  }
+  if (status === "aguardando" && String(agent.task || "").trim()) {
+    return assignTaskToAgent(state, agent, agent.task, "review");
+  }
+  agent.status = status;
+  return { ok: true, agent };
+}
+
 function deleteTask(state, taskId) {
   const task = state.tasks.find((item) => item.id === taskId);
   if (!task) return { ok: false, error: "Tarefa não encontrada." };
@@ -217,6 +245,11 @@ function sanitizeState(state) {
     }
     if (task.column === "review") ensureApprovalForTask(state, task);
   });
+  state.agents.forEach((agent) => {
+    if (agent.status === "aguardando" && !agentHasAssociatedTask(state, agent)) {
+      agent.status = "ocioso";
+    }
+  });
   return state;
 }
 
@@ -239,6 +272,9 @@ const MR7Logic = {
   createTask,
   moveTask,
   assignTaskToAgent,
+  AGENT_STATUSES,
+  agentHasAssociatedTask,
+  setAgentStatus,
   deleteTask,
   decideApproval,
   sanitizeState,

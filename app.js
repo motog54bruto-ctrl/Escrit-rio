@@ -332,10 +332,15 @@ function assignTaskToAgent(agent, title, column = "doing") {
 
 els.statusSelect.addEventListener("change", () => {
   const agent = selectedAgent();
-  agent.status = els.statusSelect.value;
-  if (agent.status === "aguardando" && agent.task) {
-    assignTaskToAgent(agent, agent.task, "review");
+  const result = Logic.setAgentStatus(state, agent, els.statusSelect.value);
+  if (!result.ok) {
+    showApprovalError(result.error);
+    els.taskInput.placeholder = "Atribua uma tarefa antes de aguardar aprovação";
+    els.taskInput.focus();
+    render();
+    return;
   }
+  showApprovalError("");
   saveState();
   render();
 });

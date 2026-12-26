@@ -147,3 +147,33 @@ test("métricas: lucro e progresso do Marco 1", () => {
   assert.equal(percent, 25);
   assert.equal(Logic.computeMetrics({ goal: 0, saved: 10, revenue: 0, costs: 0 }).percent, 0);
 });
+
+test("seletor de status não deixa agente sem tarefa aguardando aprovação", () => {
+  const state = freshState();
+  const agent = Logic.agentById(state, "pesquisador");
+  assert.equal(agent.task, "");
+  const result = Logic.setAgentStatus(state, agent, "aguardando");
+  assert.equal(result.ok, false);
+  assert.equal(agent.status, "ocioso");
+  assert.equal(state.approvals.some((item) => item.agentId === "pesquisador"), false);
+});
+
+test("agente com tarefa pode aguardar aprovação e entra na fila de revisão", () => {
+  const state = freshState();
+  const agent = Logic.agentById(state, "roteirista");
+  Logic.assignTaskToAgent(state, agent, "Roteiro do primeiro vídeo", "doing");
+  const result = Logic.setAgentStatus(state, agent, "aguardando");
+  assert.equal(result.ok, true);
+  assert.equal(agent.status, "aguardando");
+  assert.equal(result.task.column, "review");
+  assert.ok(state.approvals.some((item) => item.taskId === result.task.id));
+});
+
+test("sanitizeState corrige agente aguardando aprovação sem tarefa associada", () => {
+  const state = freshState();
+  const agent = Logic.agentById(state, "comercial");
+  agent.status = "aguardando";
+  agent.task = "";
+  Logic.sanitizeState(state);
+  assert.equal(agent.status, "ocioso");
+});
