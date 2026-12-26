@@ -1,0 +1,9 @@
+{
+  "description": "Escritório virtual 2D de agentes autônomos do MR.7",
+  "name": "mr7-virtual-office",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "version": "0.2.0"
+}
